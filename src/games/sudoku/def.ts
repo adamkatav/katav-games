@@ -74,6 +74,9 @@ export const sudokuSpec: GridSpec<SudokuState> = {
     if (i === s.selected) classes.push('sel');
     if (bad && !given) classes.push('bad');
     if (boxShade(i)) classes.push('shade');
+    // Every other cell holding the selected cell's digit lights up, so the
+    // player sees at a glance where that digit already sits.
+    if (i !== s.selected && value !== 0 && value === selectedValue(s)) classes.push('same');
 
     // A digit fills most of its cell: this player reads the board from arm's length.
     if (value !== 0) return { text: String(value), cls: classes.join(' '), scale: DIGIT_SCALE };
@@ -192,6 +195,13 @@ export const sudokuSpec: GridSpec<SudokuState> = {
 function noteOf(marks: number): number {
   if (marks === 0) return 0;
   return Math.log2(marks & -marks) + 1;
+}
+
+/** The digit in the selected cell, given or entered; 0 for none. */
+function selectedValue(s: SudokuState): number {
+  const i = s.selected;
+  if (i === null) return 0;
+  return s.puzzle[i] !== 0 ? s.puzzle[i]! : s.entries[i]!;
 }
 
 function merged(s: SudokuState): Grid {

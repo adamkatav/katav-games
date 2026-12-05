@@ -238,6 +238,39 @@ test('sudoku: a cell takes one note, shown orange, red once a placed digit rules
   await expect(target).toHaveClass(/bad-note/);
 });
 
+test('sudoku: selecting a number lights up every other cell holding it', async ({ page }) => {
+  await start(page, 'sudoku', 'easy');
+  const { given, digit, count, empty } = await page.evaluate(() => {
+    const s = (window as unknown as {
+      __shell: { session: { state: { puzzle: number[]; solution: number[] } } };
+    }).__shell.session.state;
+    const given = s.puzzle.findIndex((v) => v !== 0);
+    const digit = s.puzzle[given]!;
+    const count = s.puzzle.filter((v) => v === digit).length;
+    const empty = s.puzzle.findIndex((v, i) => v === 0 && s.solution[i] === digit);
+    return { given, digit, count, empty };
+  });
+
+  await page.locator('.cell').nth(given).click();
+  await expect(page.locator('.cell.same')).toHaveCount(count - 1);
+  await expect(page.locator('.cell.same')).toHaveText(new Array(count - 1).fill(String(digit)));
+
+  // a digit the player writes in joins the highlight, and is itself highlighted from the others
+  await page.locator('.cell').nth(empty).click();
+  await page.locator('.sudoku-pad button').nth(digit - 1).click();
+  await expect(page.locator('.cell.same')).toHaveCount(count);
+
+  // an empty cell highlights nothing
+  const blank = await page.evaluate(() => {
+    const s = (window as unknown as {
+      __shell: { session: { state: { puzzle: number[]; entries: number[] } } };
+    }).__shell.session.state;
+    return s.puzzle.findIndex((v, i) => v === 0 && s.entries[i] === 0);
+  });
+  await page.locator('.cell').nth(blank).click();
+  await expect(page.locator('.cell.same')).toHaveCount(0);
+});
+
 /**
  * A loss has to be readable: which mine went off, and which flags were right.
  * Every mine used to be drawn as the same explosion.
