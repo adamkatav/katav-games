@@ -8,6 +8,12 @@ uvx --from commitizen cz bump --yes     # bump version, update this file, tag
 uvx --from commitizen cz changelog      # regenerate without bumping
 ```
 
+## v1.4.0 (2026-12-05)
+
+### Feat
+
+- **sudoku**: highlight every cell holding the selected number
+
 ## v1.3.0 (2026-10-17)
 
 ### Feat
